@@ -1,105 +1,109 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../features/auth/domain/entities/user.dart';
-import '../features/assistant/presentation/assistant_page.dart';
-import '../features/profile/presentation/profile_page.dart';
-import '../features/reports/presentation/new_report_page.dart';
+import '../features/auth/presentation/auth_providers.dart';
 import '../features/reports/presentation/report_providers.dart';
-import '../features/reports/presentation/reports_page.dart';
+import 'router/app_routes.dart';
 
-class HomeShell extends ConsumerStatefulWidget {
-  const HomeShell({super.key, required this.user});
+class HomeShell extends ConsumerWidget {
+  const HomeShell({super.key, required this.navigationShell});
 
-  final User user;
+  final StatefulNavigationShell navigationShell;
 
-  @override
-  ConsumerState<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends ConsumerState<HomeShell> {
-  int _index = 0;
-  late final List<_Tab> _tabs = _buildTabs();
-
-  List<_Tab> _buildTabs() {
-    final reportsTitle = switch (widget.user.rol) {
+  List<_TabDestination> _buildTabs(User user) {
+    final reportsTitle = switch (user.rol) {
       UserRole.admin => 'Historial general',
       UserRole.tecnico => 'Mi bandeja',
       UserRole.usuario => 'Mis reportes',
     };
 
-    if (widget.user.rol == UserRole.tecnico) {
+    if (user.rol == UserRole.tecnico) {
       return [
-        _Tab(
+        _TabDestination(
+          branchIndex: 0,
           title: reportsTitle,
           icon: Icons.inbox_outlined,
           selectedIcon: Icons.inbox_rounded,
-          page: ReportsPage(user: widget.user),
         ),
-        _Tab(
+        const _TabDestination(
+          branchIndex: 2,
           title: 'Mi perfil',
           icon: Icons.person_outline,
           selectedIcon: Icons.person_rounded,
-          page: ProfilePage(user: widget.user),
         ),
       ];
     }
 
     return [
-      _Tab(
+      _TabDestination(
+        branchIndex: 0,
         title: reportsTitle,
         icon: Icons.list_alt_outlined,
         selectedIcon: Icons.list_alt_rounded,
-        page: ReportsPage(user: widget.user),
       ),
-      _Tab(
+      const _TabDestination(
+        branchIndex: 1,
         title: 'Nuevo reporte',
         icon: Icons.add_circle_outline,
         selectedIcon: Icons.add_circle_rounded,
-        page: const NewReportPage(),
       ),
-      _Tab(
+      const _TabDestination(
+        branchIndex: 2,
         title: 'Mi perfil',
         icon: Icons.person_outline,
         selectedIcon: Icons.person_rounded,
-        page: ProfilePage(user: widget.user),
       ),
     ];
   }
 
-  Future<void> _openAssistant() async {
-    final result = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(builder: (_) => const AssistantPage()),
-    );
-    if (result == 'create_report' && widget.user.rol != UserRole.tecnico) {
-      setState(() => _index = 1);
+  Future<void> _openAssistant(BuildContext context, User user) async {
+    final result = await context.pushNamed<String>(AppRouteNames.assistant);
+    if (result == 'create_report' && user.rol != UserRole.tecnico) {
+      navigationShell.goBranch(1);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authControllerProvider).asData?.value;
+    if (user == null) {
+      return const SizedBox.shrink();
+    }
+
+    final tabs = _buildTabs(user);
+    final selectedIndex = tabs.indexWhere(
+      (tab) => tab.branchIndex == navigationShell.currentIndex,
+    );
+    final safeSelectedIndex = selectedIndex < 0 ? 0 : selectedIndex;
+
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _tabs[_index].title,
+              tabs[safeSelectedIndex].title,
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
             Text(
-              widget.user.nombre,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Color(0xFF64748B)),
+              user.nombre,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF64748B),
+              ),
             ),
           ],
         ),
         actions: [
           IconButton(
             tooltip: 'Asistente',
-            onPressed: _openAssistant,
+            onPressed: () => _openAssistant(context, user),
             icon: const Icon(Icons.support_agent_rounded),
           ),
-          if (_index == 0)
+          if (navigationShell.currentIndex == 0)
             IconButton(
               tooltip: 'Actualizar',
               onPressed: () => ref.invalidate(reportsProvider),
@@ -108,14 +112,17 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           const SizedBox(width: 4),
         ],
       ),
-      body: IndexedStack(
-        index: _index,
-        children: _tabs.map((tab) => tab.page).toList(growable: false),
-      ),
+      body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (value) => setState(() => _index = value),
-        destinations: _tabs
+        selectedIndex: safeSelectedIndex,
+        onDestinationSelected: (uiIndex) {
+          final targetBranch = tabs[uiIndex].branchIndex;
+          navigationShell.goBranch(
+            targetBranch,
+            initialLocation: targetBranch == navigationShell.currentIndex,
+          );
+        },
+        destinations: tabs
             .map(
               (tab) => NavigationDestination(
                 icon: Icon(tab.icon),
@@ -129,16 +136,16 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 }
 
-class _Tab {
-  const _Tab({
+class _TabDestination {
+  const _TabDestination({
+    required this.branchIndex,
     required this.title,
     required this.icon,
     required this.selectedIcon,
-    required this.page,
   });
 
+  final int branchIndex;
   final String title;
   final IconData icon;
   final IconData selectedIcon;
-  final Widget page;
 }

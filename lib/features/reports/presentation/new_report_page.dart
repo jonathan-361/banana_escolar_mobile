@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../shared/presentation/widgets/states.dart';
 import '../domain/entities/report.dart';
-import 'report_detail_page.dart';
 import 'report_providers.dart';
 import 'report_ui_x.dart';
 
@@ -91,10 +92,11 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
     );
 
     if (openDetail == true && mounted) {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ReportDetailPage(reportId: report.id)),
-      );
       ref.invalidate(reportsProvider);
+      context.goNamed(
+        AppRouteNames.reportDetail,
+        pathParameters: {'id': '${report.id}'},
+      );
     }
   }
 

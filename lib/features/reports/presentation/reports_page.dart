@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/presentation/widgets/badges.dart';
 import '../../../shared/presentation/widgets/states.dart';
 import '../../auth/domain/entities/user.dart';
 import '../domain/entities/report.dart';
-import 'report_detail_page.dart';
 import 'report_providers.dart';
 import 'report_ui_x.dart';
 
@@ -100,10 +101,9 @@ class ReportsPage extends ConsumerWidget {
                       report: report,
                       user: user,
                       onTap: () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ReportDetailPage(reportId: report.id),
-                          ),
+                        await context.pushNamed(
+                          AppRouteNames.reportDetail,
+                          pathParameters: {'id': '${report.id}'},
                         );
                         ref.invalidate(reportsProvider);
                         ref.invalidate(reportDetailProvider(report.id));
