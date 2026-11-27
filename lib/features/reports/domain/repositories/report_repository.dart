@@ -1,0 +1,29 @@
+import '../entities/category.dart';
+import '../entities/report.dart';
+
+abstract interface class ReportRepository {
+  Future<PaginatedReports> list({
+    int page = 1,
+    int limit = 50,
+    ReportStatus? status,
+  });
+
+  Future<Report> detail(int id);
+
+  Future<Report> create({
+    required int categoriaId,
+    required String descripcion,
+    required String ubicacion,
+    required Priority prioridad,
+  });
+
+  Future<List<Category>> categories();
+
+  Future<Report> changeStatus(int id, ReportStatus status);
+
+  Future<Report> resolve(
+    int id, {
+    required String descripcion,
+    String? observaciones,
+  });
+}

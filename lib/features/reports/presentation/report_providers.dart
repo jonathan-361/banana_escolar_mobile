@@ -1,0 +1,89 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/di/providers.dart';
+import '../domain/entities/category.dart';
+import '../domain/entities/report.dart';
+
+final categoriesProvider = FutureProvider<List<Category>>((ref) {
+  return ref.watch(reportRepositoryProvider).categories();
+});
+
+class ReportsPageController extends Notifier<int> {
+  @override
+  int build() => 1;
+
+  void setPage(int page) => state = page;
+
+  void reset() => state = 1;
+}
+
+final reportsPageProvider =
+    NotifierProvider<ReportsPageController, int>(ReportsPageController.new);
+
+class ReportsStatusController extends Notifier<ReportStatus?> {
+  @override
+  ReportStatus? build() => null;
+
+  void setStatus(ReportStatus? status) => state = status;
+}
+
+final reportsStatusProvider =
+    NotifierProvider<ReportsStatusController, ReportStatus?>(
+  ReportsStatusController.new,
+);
+
+final reportsProvider = FutureProvider<PaginatedReports>((ref) {
+  final page = ref.watch(reportsPageProvider);
+  final status = ref.watch(reportsStatusProvider);
+  return ref.watch(reportRepositoryProvider).list(page: page, status: status);
+});
+
+final reportDetailProvider = FutureProvider.family<Report, int>((ref, id) {
+  return ref.watch(reportRepositoryProvider).detail(id);
+});
+
+class ReportActionsController extends Notifier<void> {
+  @override
+  void build() {}
+
+  Future<Report> create({
+    required int categoriaId,
+    required String descripcion,
+    required String ubicacion,
+    required Priority prioridad,
+  }) async {
+    final report = await ref.read(reportRepositoryProvider).create(
+          categoriaId: categoriaId,
+          descripcion: descripcion,
+          ubicacion: ubicacion,
+          prioridad: prioridad,
+        );
+    ref.read(reportsPageProvider.notifier).reset();
+    ref.read(reportsStatusProvider.notifier).setStatus(null);
+    ref.invalidate(reportsProvider);
+    return report;
+  }
+
+  Future<void> changeStatus(int reportId, ReportStatus status) async {
+    await ref.read(reportRepositoryProvider).changeStatus(reportId, status);
+    ref.invalidate(reportDetailProvider(reportId));
+    ref.invalidate(reportsProvider);
+  }
+
+  Future<void> resolve(
+    int reportId, {
+    required String descripcion,
+    String? observaciones,
+  }) async {
+    await ref.read(reportRepositoryProvider).resolve(
+          reportId,
+          descripcion: descripcion,
+          observaciones: observaciones,
+        );
+    ref.invalidate(reportDetailProvider(reportId));
+    ref.invalidate(reportsProvider);
+  }
+}
+
+final reportActionsProvider =
+    NotifierProvider<ReportActionsController, void>(ReportActionsController.new);
