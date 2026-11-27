@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -189,48 +190,52 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       )
                     : const Text('Entrar al sistema'),
               ),
-              const SizedBox(height: 26),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'CUENTAS DE DEMOSTRACIÓN',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                        color: Color(0xFF64748B),
+              if (kDebugMode) ...[
+                const SizedBox(height: 26),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'CUENTAS DE DEMOSTRACIÓN',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                          color: Color(0xFF64748B),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _DemoChip(
-                          label: 'Admin',
-                          onTap: () => _fill('admin@banana.local', 'Admin123!'),
-                        ),
-                        _DemoChip(
-                          label: 'Técnico',
-                          onTap: () => _fill('tecnico1@banana.local', 'Tecnico123!'),
-                        ),
-                        _DemoChip(
-                          label: 'Solicitante',
-                          onTap: () => _fill('usuario1@banana.local', 'Usuario123!'),
-                        ),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _DemoChip(
+                            label: 'Admin',
+                            onTap: () => _fill('admin@banana.local', 'Admin123!'),
+                          ),
+                          _DemoChip(
+                            label: 'Técnico',
+                            onTap: () => _fill('tecnico1@banana.local', 'Tecnico123!'),
+                          ),
+                          _DemoChip(
+                            label: 'Solicitante',
+                            onTap: () => _fill('usuario1@banana.local', 'Usuario123!'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

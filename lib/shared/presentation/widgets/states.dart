@@ -61,10 +61,18 @@ class EmptyView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF3C4),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0x33F0B429)
+                    : const Color(0xFFFFF3C4),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: Icon(icon, size: 34, color: const Color(0xFFB44D12)),
+              child: Icon(
+                icon,
+                size: 34,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFF0B429)
+                    : const Color(0xFFB44D12),
+              ),
             ),
             const SizedBox(height: 14),
             Text(
@@ -89,16 +97,21 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x0A0F172A), blurRadius: 18, offset: Offset(0, 6)),
-        ],
+        border: Border.all(color: scheme.outlineVariant),
+        boxShadow: isDark
+            ? null
+            : const [
+                BoxShadow(color: Color(0x0A0F172A), blurRadius: 18, offset: Offset(0, 6)),
+              ],
       ),
       child: child,
     );

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/storage/token_storage.dart';
@@ -9,9 +10,12 @@ import '../../features/assistant/domain/repositories/assistant_repository.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/reports/data/datasources/report_local_datasource.dart';
 import '../../features/reports/data/datasources/report_remote_datasource.dart';
 import '../../features/reports/data/repositories/report_repository_impl.dart';
 import '../../features/reports/domain/repositories/report_repository.dart';
+
+final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 
@@ -32,8 +36,13 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   );
 });
 
+final reportLocalDataSourceProvider = Provider<ReportLocalDataSource>((ref) {
+  return ReportLocalDataSource(ref.watch(sharedPreferencesProvider));
+});
+
 final reportRepositoryProvider = Provider<ReportRepository>((ref) {
   return ReportRepositoryImpl(
     ReportRemoteDataSource(ref.watch(dioProvider)),
+    local: ref.watch(reportLocalDataSourceProvider),
   );
 });

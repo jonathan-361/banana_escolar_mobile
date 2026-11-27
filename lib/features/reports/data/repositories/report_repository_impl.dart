@@ -1,15 +1,19 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/api_exception.dart';
+import '../../../../core/errors/app_failure.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/report.dart';
 import '../../domain/repositories/report_repository.dart';
+import '../datasources/report_local_datasource.dart';
 import '../datasources/report_remote_datasource.dart';
 
 class ReportRepositoryImpl implements ReportRepository {
-  ReportRepositoryImpl(this._remote);
+  ReportRepositoryImpl(this._remote, {ReportLocalDataSource? local})
+      : _local = local;
 
   final ReportRemoteDataSource _remote;
+  final ReportLocalDataSource? _local;
 
   @override
   Future<PaginatedReports> list({
@@ -18,18 +22,32 @@ class ReportRepositoryImpl implements ReportRepository {
     ReportStatus? status,
   }) async {
     try {
-      return await _remote.list(page: page, limit: limit, status: status);
+      final result = await _remote.list(page: page, limit: limit, status: status);
+      await _local?.saveReportsList(result, pageNumber: page, status: status);
+      return result;
     } on DioException catch (error) {
-      throw mapDioToFailure(error);
+      final failure = mapDioToFailure(error);
+      if (failure is NetworkFailure || failure is TimeoutFailure) {
+        final cached = _local?.readReportsList(pageNumber: page, status: status);
+        if (cached != null) return cached;
+      }
+      throw failure;
     }
   }
 
   @override
   Future<Report> detail(int id) async {
     try {
-      return await _remote.detail(id);
+      final result = await _remote.detail(id);
+      await _local?.saveReportDetail(result);
+      return result;
     } on DioException catch (error) {
-      throw mapDioToFailure(error);
+      final failure = mapDioToFailure(error);
+      if (failure is NetworkFailure || failure is TimeoutFailure) {
+        final cached = _local?.readReportDetail(id);
+        if (cached != null) return cached;
+      }
+      throw failure;
     }
   }
 
@@ -55,9 +73,16 @@ class ReportRepositoryImpl implements ReportRepository {
   @override
   Future<List<Category>> categories() async {
     try {
-      return await _remote.categories();
+      final result = await _remote.categories();
+      await _local?.saveCategories(result);
+      return result;
     } on DioException catch (error) {
-      throw mapDioToFailure(error);
+      final failure = mapDioToFailure(error);
+      if (failure is NetworkFailure || failure is TimeoutFailure) {
+        final cached = _local?.readCategories();
+        if (cached != null) return cached;
+      }
+      throw failure;
     }
   }
 
