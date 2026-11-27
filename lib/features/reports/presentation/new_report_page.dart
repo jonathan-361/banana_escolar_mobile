@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../shared/presentation/widgets/states.dart';
+import '../../users/presentation/user_providers.dart';
 import '../domain/entities/report.dart';
 import 'report_providers.dart';
 import 'report_ui_x.dart';
@@ -21,6 +22,7 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
   final _descripcionController = TextEditingController();
   final _ubicacionController = TextEditingController();
   int? _categoriaId;
+  int? _tecnicoId;
   Priority _prioridad = Priority.media;
   bool _loading = false;
   String? _error;
@@ -38,6 +40,10 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
       setState(() => _error = 'Selecciona una categoría.');
       return;
     }
+    if (_tecnicoId == null) {
+      setState(() => _error = 'Selecciona un técnico disponible.');
+      return;
+    }
 
     setState(() {
       _loading = true;
@@ -47,6 +53,7 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
     try {
       final report = await ref.read(reportActionsProvider.notifier).create(
             categoriaId: _categoriaId!,
+            tecnicoId: _tecnicoId!,
             descripcion: _descripcionController.text.trim(),
             ubicacion: _ubicacionController.text.trim(),
             prioridad: _prioridad,
@@ -58,6 +65,7 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
         _descripcionController.clear();
         _ubicacionController.clear();
         _categoriaId = null;
+        _tecnicoId = null;
         _prioridad = Priority.media;
       });
       await _showSuccess(report);
@@ -103,6 +111,7 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(categoriesProvider);
+    final technicians = ref.watch(techniciansProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -181,6 +190,53 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
                         return 'Indica una ubicación válida.';
                       }
                       return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  technicians.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (error, _) => Text(
+                      describeFailure(error),
+                      style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 12),
+                    ),
+                    data: (items) {
+                      final availableCount = items.where((t) => t.disponible).length;
+                      return InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: 'Técnico asignado',
+                          helperText: availableCount == 0
+                              ? 'No hay técnicos disponibles en este momento.'
+                              : '$availableCount técnico(s) disponible(s)',
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            isExpanded: true,
+                            value: items.any((t) => t.id == _tecnicoId && t.disponible)
+                                ? _tecnicoId
+                                : null,
+                            hint: const Text('Selecciona un técnico disponible'),
+                            items: items
+                                .map(
+                                  (tech) => DropdownMenuItem<int>(
+                                    value: tech.id,
+                                    enabled: tech.disponible,
+                                    child: Text(
+                                      tech.disponible
+                                          ? '${tech.nombre} · Disponible (${tech.reportesAbiertos} activos)'
+                                          : '${tech.nombre} · Ocupado',
+                                      style: TextStyle(
+                                        color: tech.disponible
+                                            ? null
+                                            : const Color(0xFF94A3B8),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) => setState(() => _tecnicoId = value),
+                          ),
+                        ),
+                      );
                     },
                   ),
                   const SizedBox(height: 14),

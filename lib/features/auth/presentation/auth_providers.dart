@@ -24,4 +24,11 @@ class AuthController extends AsyncNotifier<User?> {
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);
   }
+
+  void setAvailability(bool disponible) {
+    final current = state.asData?.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(disponible: disponible));
+    }
+  }
 }

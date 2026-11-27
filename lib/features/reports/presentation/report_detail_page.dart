@@ -7,6 +7,7 @@ import '../../../shared/presentation/widgets/badges.dart';
 import '../../../shared/presentation/widgets/states.dart';
 import '../../auth/domain/entities/user.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../users/presentation/user_providers.dart';
 import '../domain/entities/report.dart';
 import 'report_providers.dart';
 
@@ -61,6 +62,101 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Solución registrada. Reporte completado.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(describeFailure(error))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _assignTechnician() async {
+    final selectedId = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => Consumer(
+        builder: (context, ref, _) {
+          final asyncTechs = ref.watch(techniciansProvider);
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Asignar técnico',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                asyncTechs.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  error: (error, _) => Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(describeFailure(error)),
+                  ),
+                  data: (techs) {
+                    if (techs.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('No hay técnicos activos registrados.'),
+                      );
+                    }
+                    return Flexible(
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: techs.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final tech = techs[index];
+                          return ListTile(
+                            leading: Icon(
+                              tech.disponible
+                                  ? Icons.check_circle_outline
+                                  : Icons.do_not_disturb_on_outlined,
+                              color: tech.disponible
+                                  ? const Color(0xFF2B8A3E)
+                                  : const Color(0xFF94A3B8),
+                            ),
+                            title: Text(tech.nombre),
+                            subtitle: Text(
+                              tech.disponible
+                                  ? 'Disponible · ${tech.reportesAbiertos} activos'
+                                  : 'Ocupado · ${tech.reportesAbiertos} activos',
+                            ),
+                            onTap: () => Navigator.of(sheetContext).pop(tech.id),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (selectedId == null) return;
+
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(reportActionsProvider.notifier)
+          .assignTechnician(widget.reportId, selectedId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Técnico asignado correctamente.')),
         );
       }
     } catch (error) {
@@ -150,6 +246,7 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
                   busy: _busy,
                   onStart: () => _changeStatus(ReportStatus.enProceso),
                   onResolve: _resolve,
+                  onAssign: _assignTechnician,
                 ),
               ],
               if (report.solucion != null) ...[
@@ -275,6 +372,7 @@ class _Actions extends StatelessWidget {
     required this.busy,
     required this.onStart,
     required this.onResolve,
+    required this.onAssign,
   });
 
   final Report report;
@@ -282,6 +380,7 @@ class _Actions extends StatelessWidget {
   final bool busy;
   final VoidCallback onStart;
   final VoidCallback onResolve;
+  final VoidCallback onAssign;
 
   @override
   Widget build(BuildContext context) {
@@ -295,18 +394,35 @@ class _Actions extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Iniciar atención',
-              style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+            Text(
+              report.tecnicoId == null && user.rol == UserRole.admin
+                  ? 'Asignación de técnico'
+                  : 'Iniciar atención',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               report.tecnicoId == null
-                  ? 'El reporte aún no tiene técnico asignado. Un administrador debe asignarlo.'
+                  ? (user.rol == UserRole.admin
+                      ? 'Este reporte aún no tiene técnico asignado.'
+                      : 'El reporte aún no tiene técnico asignado. Un administrador debe asignarlo.')
                   : 'Marca el reporte en proceso cuando comiences a trabajar en él.',
               style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
             ),
-            const SizedBox(height: 12),
+            if (user.rol == UserRole.admin) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onAssign,
+                icon: const Icon(Icons.person_add_alt_1_outlined),
+                label: Text(
+                  report.tecnicoId == null ? 'Asignar técnico' : 'Reasignar técnico',
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
             FilledButton.icon(
               onPressed: busy || report.tecnicoId == null ? null : onStart,
               icon: const Icon(Icons.play_arrow_rounded),

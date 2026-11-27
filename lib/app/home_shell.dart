@@ -19,13 +19,17 @@ class HomeShell extends ConsumerWidget {
       UserRole.usuario => 'Mis reportes',
     };
 
-    if (user.rol == UserRole.tecnico) {
+    if (user.rol != UserRole.usuario) {
       return [
         _TabDestination(
           branchIndex: 0,
           title: reportsTitle,
-          icon: Icons.inbox_outlined,
-          selectedIcon: Icons.inbox_rounded,
+          icon: user.rol == UserRole.tecnico
+              ? Icons.inbox_outlined
+              : Icons.list_alt_outlined,
+          selectedIcon: user.rol == UserRole.tecnico
+              ? Icons.inbox_rounded
+              : Icons.list_alt_rounded,
         ),
         const _TabDestination(
           branchIndex: 2,
@@ -60,7 +64,7 @@ class HomeShell extends ConsumerWidget {
 
   Future<void> _openAssistant(BuildContext context, User user) async {
     final result = await context.pushNamed<String>(AppRouteNames.assistant);
-    if (result == 'create_report' && user.rol != UserRole.tecnico) {
+    if (result == 'create_report' && user.rol == UserRole.usuario) {
       navigationShell.goBranch(1);
     }
   }

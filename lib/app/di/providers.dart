@@ -14,6 +14,9 @@ import '../../features/reports/data/datasources/report_local_datasource.dart';
 import '../../features/reports/data/datasources/report_remote_datasource.dart';
 import '../../features/reports/data/repositories/report_repository_impl.dart';
 import '../../features/reports/domain/repositories/report_repository.dart';
+import '../../features/users/data/datasources/user_remote_datasource.dart';
+import '../../features/users/data/repositories/user_repository_impl.dart';
+import '../../features/users/domain/repositories/user_repository.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
 
@@ -44,5 +47,11 @@ final reportRepositoryProvider = Provider<ReportRepository>((ref) {
   return ReportRepositoryImpl(
     ReportRemoteDataSource(ref.watch(dioProvider)),
     local: ref.watch(reportLocalDataSourceProvider),
+  );
+});
+
+final userRepositoryProvider = Provider<UserRepository>((ref) {
+  return UserRepositoryImpl(
+    UserRemoteDataSource(ref.watch(dioProvider)),
   );
 });

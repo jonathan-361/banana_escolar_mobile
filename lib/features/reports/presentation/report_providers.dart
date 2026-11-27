@@ -48,12 +48,14 @@ class ReportActionsController extends Notifier<void> {
 
   Future<Report> create({
     required int categoriaId,
+    int? tecnicoId,
     required String descripcion,
     required String ubicacion,
     required Priority prioridad,
   }) async {
     final report = await ref.read(reportRepositoryProvider).create(
           categoriaId: categoriaId,
+          tecnicoId: tecnicoId,
           descripcion: descripcion,
           ubicacion: ubicacion,
           prioridad: prioridad,
@@ -62,6 +64,12 @@ class ReportActionsController extends Notifier<void> {
     ref.read(reportsStatusProvider.notifier).setStatus(null);
     ref.invalidate(reportsProvider);
     return report;
+  }
+
+  Future<void> assignTechnician(int reportId, int tecnicoId) async {
+    await ref.read(reportRepositoryProvider).assignTechnician(reportId, tecnicoId);
+    ref.invalidate(reportDetailProvider(reportId));
+    ref.invalidate(reportsProvider);
   }
 
   Future<void> changeStatus(int reportId, ReportStatus status) async {

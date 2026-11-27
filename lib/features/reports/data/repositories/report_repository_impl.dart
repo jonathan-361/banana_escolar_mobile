@@ -54,6 +54,7 @@ class ReportRepositoryImpl implements ReportRepository {
   @override
   Future<Report> create({
     required int categoriaId,
+    int? tecnicoId,
     required String descripcion,
     required String ubicacion,
     required Priority prioridad,
@@ -61,10 +62,20 @@ class ReportRepositoryImpl implements ReportRepository {
     try {
       return await _remote.create(
         categoriaId: categoriaId,
+        tecnicoId: tecnicoId,
         descripcion: descripcion,
         ubicacion: ubicacion,
         prioridad: prioridad,
       );
+    } on DioException catch (error) {
+      throw mapDioToFailure(error);
+    }
+  }
+
+  @override
+  Future<Report> assignTechnician(int id, int tecnicoId) async {
+    try {
+      return await _remote.assignTechnician(id, tecnicoId);
     } on DioException catch (error) {
       throw mapDioToFailure(error);
     }

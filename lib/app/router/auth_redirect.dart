@@ -23,7 +23,7 @@ String? resolveAuthRedirect({
     return AppRoutePaths.reports;
   }
 
-  if (user.rol == UserRole.tecnico &&
+  if (user.rol != UserRole.usuario &&
       matchedLocation == AppRoutePaths.newReport) {
     return AppRoutePaths.reports;
   }

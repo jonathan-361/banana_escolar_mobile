@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme.dart';
 import '../../../app/theme_provider.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/errors/app_failure.dart';
 import '../../../shared/presentation/widgets/states.dart';
 import '../../auth/domain/entities/user.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/user_ui_x.dart';
+import '../../users/presentation/user_providers.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key, required this.user});
@@ -34,6 +36,45 @@ class ProfilePage extends ConsumerWidget {
     );
     if (confirmed == true) {
       await ref.read(authControllerProvider.notifier).logout();
+    }
+  }
+
+  Future<void> _toggleAvailability(
+    BuildContext context,
+    WidgetRef ref,
+    bool value,
+  ) async {
+    try {
+      await ref.read(userActionsProvider.notifier).setMyAvailability(value);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              value
+                  ? 'Ahora estás disponible para recibir reportes.'
+                  : 'Tu estado cambió a ocupado.',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(describeFailure(error))),
+        );
+      }
+    }
+  }
+
+  Future<void> _openAddTechnicianDialog(BuildContext context, WidgetRef ref) async {
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _AddTechnicianDialog(),
+    );
+    if (created == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Técnico registrado correctamente.')),
+      );
     }
   }
 
@@ -108,6 +149,65 @@ class ProfilePage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (user.rol == UserRole.tecnico) ...[
+          SectionCard(
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                'Disponibilidad',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              subtitle: Text(
+                user.disponible
+                    ? 'Disponible: los solicitantes pueden elegirte.'
+                    : 'Ocupado: no aparecerás como disponible.',
+                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              ),
+              value: user.disponible,
+              onChanged: (value) => _toggleAvailability(context, ref, value),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (user.rol == UserRole.admin) ...[
+          SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Gestión de técnicos',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                ref.watch(techniciansProvider).when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (error, _) => Text(
+                        describeFailure(error),
+                        style: const TextStyle(fontSize: 12, color: Color(0xFFB91C1C)),
+                      ),
+                      data: (techs) => Text(
+                        '${techs.length} técnico(s) activo(s) · '
+                        '${techs.where((t) => t.disponible).length} disponible(s)',
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => _openAddTechnicianDialog(context, ref),
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: const Text('Agregar técnico'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         SectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,6 +306,107 @@ class ProfilePage extends ConsumerWidget {
           style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
         ),
         const SizedBox(height: 20),
+      ],
+    );
+  }
+}
+
+class _AddTechnicianDialog extends ConsumerStatefulWidget {
+  const _AddTechnicianDialog();
+
+  @override
+  ConsumerState<_AddTechnicianDialog> createState() => _AddTechnicianDialogState();
+}
+
+class _AddTechnicianDialogState extends ConsumerState<_AddTechnicianDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _nombre = TextEditingController();
+  final _correo = TextEditingController();
+  final _password = TextEditingController();
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nombre.dispose();
+    _correo.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(userActionsProvider.notifier).createTechnician(
+            nombre: _nombre.text.trim(),
+            correo: _correo.text.trim(),
+            password: _password.text,
+          );
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (error) {
+      if (mounted) setState(() => _error = describeFailure(error));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Nuevo técnico'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nombre,
+                decoration: const InputDecoration(labelText: 'Nombre completo'),
+                validator: (v) =>
+                    (v?.trim().length ?? 0) < 2 ? 'Ingresa un nombre válido.' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _correo,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Correo electrónico'),
+                validator: (v) => !(v?.contains('@') ?? false)
+                    ? 'Ingresa un correo válido.'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _password,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Contraseña inicial'),
+                validator: (v) =>
+                    (v?.length ?? 0) < 8 ? 'Mínimo 8 caracteres.' : null,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _error!,
+                  style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 12),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _submit,
+          child: Text(_saving ? 'Guardando…' : 'Crear'),
+        ),
       ],
     );
   }

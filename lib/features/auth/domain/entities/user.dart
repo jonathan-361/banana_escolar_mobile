@@ -11,6 +11,7 @@ class User {
     required this.correo,
     required this.rol,
     required this.activo,
+    this.disponible = true,
   });
 
   final int id;
@@ -18,4 +19,16 @@ class User {
   final String correo;
   final UserRole rol;
   final bool activo;
+  final bool disponible;
+
+  User copyWith({bool? disponible}) {
+    return User(
+      id: id,
+      nombre: nombre,
+      correo: correo,
+      rol: rol,
+      activo: activo,
+      disponible: disponible ?? this.disponible,
+    );
+  }
 }

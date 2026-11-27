@@ -20,6 +20,7 @@ User userFromJson(Map<String, dynamic> json) {
     correo: json['correo'] as String,
     rol: userRoleFromApi(json['rol'] as String),
     activo: json['activo'] as bool? ?? true,
+    disponible: json['disponible'] as bool? ?? true,
   );
 }
 

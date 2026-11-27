@@ -12,12 +12,15 @@ abstract interface class ReportRepository {
 
   Future<Report> create({
     required int categoriaId,
+    int? tecnicoId,
     required String descripcion,
     required String ubicacion,
     required Priority prioridad,
   });
 
   Future<List<Category>> categories();
+
+  Future<Report> assignTechnician(int id, int tecnicoId);
 
   Future<Report> changeStatus(int id, ReportStatus status);
 

@@ -144,6 +144,7 @@ class ReportRemoteDataSource {
 
   Future<Report> create({
     required int categoriaId,
+    int? tecnicoId,
     required String descripcion,
     required String ubicacion,
     required Priority prioridad,
@@ -152,10 +153,19 @@ class ReportRemoteDataSource {
       '/reports',
       data: {
         'categoriaId': categoriaId,
+        if (tecnicoId != null) 'tecnicoId': tecnicoId,
         'descripcion': descripcion,
         'ubicacion': ubicacion,
         'prioridad': priorityToApi(prioridad),
       },
+    );
+    return reportFromJson(response.data!);
+  }
+
+  Future<Report> assignTechnician(int id, int tecnicoId) async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/reports/$id/assignment',
+      data: {'tecnicoId': tecnicoId},
     );
     return reportFromJson(response.data!);
   }
