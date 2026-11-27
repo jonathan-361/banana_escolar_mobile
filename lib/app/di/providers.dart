@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/storage/token_storage.dart';
@@ -27,9 +28,7 @@ final dioProvider = Provider<Dio>((ref) {
 });
 
 final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {
-  return AssistantRepositoryImpl(
-    AssistantApiService(ref.watch(dioProvider)),
-  );
+  return AssistantRepositoryImpl(AssistantApiService(ref.watch(dioProvider)));
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -51,7 +50,9 @@ final reportRepositoryProvider = Provider<ReportRepository>((ref) {
 });
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
-  return UserRepositoryImpl(
-    UserRemoteDataSource(ref.watch(dioProvider)),
-  );
+  return UserRepositoryImpl(UserRemoteDataSource(ref.watch(dioProvider)));
+});
+
+final packageInfoProvider = FutureProvider<PackageInfo>((ref) {
+  return PackageInfo.fromPlatform();
 });

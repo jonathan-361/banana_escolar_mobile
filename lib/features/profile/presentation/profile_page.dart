@@ -10,6 +10,7 @@ import '../../auth/domain/entities/user.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/user_ui_x.dart';
 import '../../users/presentation/user_providers.dart';
+import '../../../app/di/providers.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key, required this.user});
@@ -59,14 +60,16 @@ class ProfilePage extends ConsumerWidget {
       }
     } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(describeFailure(error))),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(describeFailure(error))));
       }
     }
   }
 
-  Future<void> _openAddTechnicianDialog(BuildContext context, WidgetRef ref) async {
+  Future<void> _openAddTechnicianDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final created = await showDialog<bool>(
       context: context,
       builder: (_) => const _AddTechnicianDialog(),
@@ -129,17 +132,30 @@ class ProfilePage extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(user.correo, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12)),
+                    Text(
+                      user.correo,
+                      style: const TextStyle(
+                        color: Color(0xFFCBD5E1),
+                        fontSize: 12,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white12,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         user.rol.label,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -185,16 +201,24 @@ class ProfilePage extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                ref.watch(techniciansProvider).when(
+                ref
+                    .watch(techniciansProvider)
+                    .when(
                       loading: () => const LinearProgressIndicator(),
                       error: (error, _) => Text(
                         describeFailure(error),
-                        style: const TextStyle(fontSize: 12, color: Color(0xFFB91C1C)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFFB91C1C),
+                        ),
                       ),
                       data: (techs) => Text(
                         '${techs.length} técnico(s) activo(s) · '
                         '${techs.where((t) => t.disponible).length} disponible(s)',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                        ),
                       ),
                     ),
                 const SizedBox(height: 12),
@@ -266,7 +290,17 @@ class ProfilePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              InfoRow(label: 'Versión', value: '1.0.0'),
+              InfoRow(
+                label: 'Versión',
+                value: ref
+                    .watch(packageInfoProvider)
+                    .when(
+                      data: (info) =>
+                          '${info.version} (Build ${info.buildNumber})',
+                      loading: () => 'Cargando…',
+                      error: (_, _) => '1.0.0',
+                    ),
+              ),
               InfoRow(label: 'API', value: AppConfig.apiBaseUrl),
               const InfoRow(label: 'Datos', value: 'Sintéticos · semilla 2026'),
             ],
@@ -288,13 +322,23 @@ class ProfilePage extends ConsumerWidget {
               const Text(
                 'Los tokens se guardan en el almacenamiento seguro del dispositivo y se renuevan '
                 'automáticamente. La aplicación solo se comunica con la API NestJS; nunca con MySQL.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.45),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF64748B),
+                  height: 1.45,
+                ),
               ),
               const SizedBox(height: 14),
               OutlinedButton.icon(
                 onPressed: () => _logout(context, ref),
-                icon: const Icon(Icons.logout_rounded, color: Color(0xFFB91C1C)),
-                label: const Text('Cerrar sesión', style: TextStyle(color: Color(0xFFB91C1C))),
+                icon: const Icon(
+                  Icons.logout_rounded,
+                  color: Color(0xFFB91C1C),
+                ),
+                label: const Text(
+                  'Cerrar sesión',
+                  style: TextStyle(color: Color(0xFFB91C1C)),
+                ),
               ),
             ],
           ),
@@ -315,7 +359,8 @@ class _AddTechnicianDialog extends ConsumerStatefulWidget {
   const _AddTechnicianDialog();
 
   @override
-  ConsumerState<_AddTechnicianDialog> createState() => _AddTechnicianDialogState();
+  ConsumerState<_AddTechnicianDialog> createState() =>
+      _AddTechnicianDialogState();
 }
 
 class _AddTechnicianDialogState extends ConsumerState<_AddTechnicianDialog> {
@@ -341,7 +386,9 @@ class _AddTechnicianDialogState extends ConsumerState<_AddTechnicianDialog> {
       _error = null;
     });
     try {
-      await ref.read(userActionsProvider.notifier).createTechnician(
+      await ref
+          .read(userActionsProvider.notifier)
+          .createTechnician(
             nombre: _nombre.text.trim(),
             correo: _correo.text.trim(),
             password: _password.text,
@@ -367,14 +414,17 @@ class _AddTechnicianDialogState extends ConsumerState<_AddTechnicianDialog> {
               TextFormField(
                 controller: _nombre,
                 decoration: const InputDecoration(labelText: 'Nombre completo'),
-                validator: (v) =>
-                    (v?.trim().length ?? 0) < 2 ? 'Ingresa un nombre válido.' : null,
+                validator: (v) => (v?.trim().length ?? 0) < 2
+                    ? 'Ingresa un nombre válido.'
+                    : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _correo,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Correo electrónico'),
+                decoration: const InputDecoration(
+                  labelText: 'Correo electrónico',
+                ),
                 validator: (v) => !(v?.contains('@') ?? false)
                     ? 'Ingresa un correo válido.'
                     : null,
@@ -383,7 +433,9 @@ class _AddTechnicianDialogState extends ConsumerState<_AddTechnicianDialog> {
               TextFormField(
                 controller: _password,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Contraseña inicial'),
+                decoration: const InputDecoration(
+                  labelText: 'Contraseña inicial',
+                ),
                 validator: (v) =>
                     (v?.length ?? 0) < 8 ? 'Mínimo 8 caracteres.' : null,
               ),
@@ -391,7 +443,10 @@ class _AddTechnicianDialogState extends ConsumerState<_AddTechnicianDialog> {
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 12),
+                  style: const TextStyle(
+                    color: Color(0xFFB91C1C),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ],
