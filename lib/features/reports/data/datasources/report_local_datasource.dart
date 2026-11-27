@@ -14,8 +14,9 @@ class ReportLocalDataSource {
   final SharedPreferences? _prefs;
 
   static const _categoriesKey = 'cache_reports_categories_v1';
-  static const _listPrefix = 'cache_reports_list_v1_';
-  static const _detailPrefix = 'cache_report_detail_v1_';
+  // Prefix includes userId so different users on the same device never share cache.
+  static const _listPrefix = 'cache_reports_list_v2_';
+  static const _detailPrefix = 'cache_report_detail_v2_';
 
   Future<void> saveCategories(List<Category> categories) async {
     final prefs = _prefs;
@@ -41,11 +42,15 @@ class ReportLocalDataSource {
 
   Future<void> saveReportsList(
     PaginatedReports page, {
+    required int userId,
     required int pageNumber,
     ReportStatus? status,
+    String? search,
   }) async {
     final prefs = _prefs;
     if (prefs == null) return;
+    // Only cache when there is no active search (search results are ephemeral).
+    if (search != null && search.isNotEmpty) return;
     final payload = {
       'meta': {
         'page': page.page,
@@ -54,14 +59,15 @@ class ReportLocalDataSource {
       },
       'data': page.data.map(_reportToJson).toList(growable: false),
     };
-    await prefs.setString(_listKey(pageNumber, status), jsonEncode(payload));
+    await prefs.setString(_listKey(userId, pageNumber, status), jsonEncode(payload));
   }
 
   PaginatedReports? readReportsList({
+    required int userId,
     required int pageNumber,
     ReportStatus? status,
   }) {
-    final raw = _prefs?.getString(_listKey(pageNumber, status));
+    final raw = _prefs?.getString(_listKey(userId, pageNumber, status));
     if (raw == null) return null;
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
@@ -91,9 +97,9 @@ class ReportLocalDataSource {
     }
   }
 
-  String _listKey(int page, ReportStatus? status) {
+  String _listKey(int userId, int page, ReportStatus? status) {
     final statusSegment = status == null ? 'all' : reportStatusToApi(status);
-    return '$_listPrefix${page}_$statusSegment';
+    return '${_listPrefix}u${userId}_p${page}_$statusSegment';
   }
 
   Map<String, dynamic> _reportToJson(Report report) {

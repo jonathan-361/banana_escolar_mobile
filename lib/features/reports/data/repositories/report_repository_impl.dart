@@ -20,15 +20,34 @@ class ReportRepositoryImpl implements ReportRepository {
     int page = 1,
     int limit = 50,
     ReportStatus? status,
+    String? search,
+    int? userId,
   }) async {
     try {
-      final result = await _remote.list(page: page, limit: limit, status: status);
-      await _local?.saveReportsList(result, pageNumber: page, status: status);
+      final result = await _remote.list(
+        page: page,
+        limit: limit,
+        status: status,
+        search: search,
+      );
+      if (userId != null) {
+        await _local?.saveReportsList(
+          result,
+          userId: userId,
+          pageNumber: page,
+          status: status,
+          search: search,
+        );
+      }
       return result;
     } on DioException catch (error) {
       final failure = mapDioToFailure(error);
-      if (failure is NetworkFailure || failure is TimeoutFailure) {
-        final cached = _local?.readReportsList(pageNumber: page, status: status);
+      if ((failure is NetworkFailure || failure is TimeoutFailure) && userId != null) {
+        final cached = _local?.readReportsList(
+          userId: userId,
+          pageNumber: page,
+          status: status,
+        );
         if (cached != null) return cached;
       }
       throw failure;

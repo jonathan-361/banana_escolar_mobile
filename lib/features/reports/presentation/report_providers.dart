@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/di/providers.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../domain/entities/category.dart';
 import '../domain/entities/report.dart';
 
@@ -32,10 +33,31 @@ final reportsStatusProvider =
   ReportsStatusController.new,
 );
 
+class ReportsSearchController extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void setSearch(String value) => state = value;
+
+  void clear() => state = '';
+}
+
+final reportsSearchProvider =
+    NotifierProvider<ReportsSearchController, String>(ReportsSearchController.new);
+
 final reportsProvider = FutureProvider<PaginatedReports>((ref) {
   final page = ref.watch(reportsPageProvider);
   final status = ref.watch(reportsStatusProvider);
-  return ref.watch(reportRepositoryProvider).list(page: page, status: status);
+  final search = ref.watch(reportsSearchProvider);
+  final userId = ref.watch(authControllerProvider).asData?.value?.id;
+
+  // Always fetch fresh from the server; cache is only a network-failure fallback.
+  return ref.watch(reportRepositoryProvider).list(
+        page: page,
+        status: status,
+        search: search.isEmpty ? null : search,
+        userId: userId,
+      );
 });
 
 final reportDetailProvider = FutureProvider.family<Report, int>((ref, id) {
@@ -62,6 +84,7 @@ class ReportActionsController extends Notifier<void> {
         );
     ref.read(reportsPageProvider.notifier).reset();
     ref.read(reportsStatusProvider.notifier).setStatus(null);
+    ref.read(reportsSearchProvider.notifier).clear();
     ref.invalidate(reportsProvider);
     return report;
   }

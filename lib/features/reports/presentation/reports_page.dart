@@ -12,21 +12,86 @@ import '../domain/entities/report.dart';
 import 'report_providers.dart';
 import 'report_ui_x.dart';
 
-class ReportsPage extends ConsumerWidget {
+class ReportsPage extends ConsumerStatefulWidget {
   const ReportsPage({super.key, required this.user});
 
   final User user;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReportsPage> createState() => _ReportsPageState();
+}
+
+class _ReportsPageState extends ConsumerState<ReportsPage> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _resetFilters() {
+    ref.read(reportsStatusProvider.notifier).setStatus(null);
+    ref.read(reportsPageProvider.notifier).reset();
+    ref.read(reportsSearchProvider.notifier).clear();
+    _searchController.clear();
+  }
+
+  void _onSearchChanged(String value) {
+    ref.read(reportsSearchProvider.notifier).setSearch(value);
+    ref.read(reportsPageProvider.notifier).reset();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final reports = ref.watch(reportsProvider);
     final status = ref.watch(reportsStatusProvider);
 
     return Column(
       children: [
+        // Search bar
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: TextField(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            decoration: InputDecoration(
+              hintText: 'Buscar por folio, descripción o ubicación…',
+              hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+              prefixIcon: const Icon(Icons.search, size: 20, color: Color(0xFF94A3B8)),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        _onSearchChanged('');
+                      },
+                    )
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(vertical: 8),
+              isDense: true,
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFFB44D12), width: 1.5),
+              ),
+            ),
+          ),
+        ),
+        // Status filter chips
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           color: Colors.white,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -35,10 +100,7 @@ class ReportsPage extends ConsumerWidget {
                 _FilterChip(
                   label: 'Todos',
                   selected: status == null,
-                  onTap: () {
-                    ref.read(reportsStatusProvider.notifier).setStatus(null);
-                    ref.read(reportsPageProvider.notifier).reset();
-                  },
+                  onTap: _resetFilters,
                 ),
                 const SizedBox(width: 8),
                 ...ReportStatus.values.map(
@@ -68,10 +130,10 @@ class ReportsPage extends ConsumerWidget {
             data: (data) {
               if (data.data.isEmpty) {
                 return EmptyView(
-                  title: user.rol == UserRole.tecnico
+                  title: widget.user.rol == UserRole.tecnico
                       ? 'No tienes reportes asignados'
                       : 'Aún no hay reportes',
-                  message: user.rol == UserRole.usuario
+                  message: widget.user.rol == UserRole.usuario
                       ? 'Registra una incidencia desde la pestaña Nuevo.'
                       : 'Prueba con otro filtro de estado.',
                 );
@@ -99,12 +161,13 @@ class ReportsPage extends ConsumerWidget {
                     final report = data.data[index];
                     return _ReportCard(
                       report: report,
-                      user: user,
+                      user: widget.user,
                       onTap: () async {
                         await context.pushNamed(
                           AppRouteNames.reportDetail,
                           pathParameters: {'id': '${report.id}'},
                         );
+                        // Always refresh after returning from detail screen.
                         ref.invalidate(reportsProvider);
                         ref.invalidate(reportDetailProvider(report.id));
                       },

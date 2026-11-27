@@ -6,6 +6,8 @@ abstract interface class ReportRepository {
     int page = 1,
     int limit = 50,
     ReportStatus? status,
+    String? search,
+    int? userId,
   });
 
   Future<Report> detail(int id);

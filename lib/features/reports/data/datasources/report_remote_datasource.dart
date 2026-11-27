@@ -125,6 +125,7 @@ class ReportRemoteDataSource {
     int page = 1,
     int limit = 50,
     ReportStatus? status,
+    String? search,
   }) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/reports',
@@ -132,6 +133,7 @@ class ReportRemoteDataSource {
         'page': page,
         'limit': limit,
         if (status != null) 'status': reportStatusToApi(status),
+        if (search != null && search.isNotEmpty) 'search': search,
       },
     );
     return paginatedReportsFromJson(response.data!);
