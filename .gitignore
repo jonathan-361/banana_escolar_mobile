@@ -48,3 +48,5 @@ app.*.map.json
 .widget_preview/
 
 analisis_actividad_13.md
+exportar-proyecto.ps1
+flutter_completo.md
