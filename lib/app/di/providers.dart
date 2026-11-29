@@ -5,8 +5,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/storage/token_storage.dart';
+import '../../features/assistant/data/datasources/assistant_remote_datasource.dart';
 import '../../features/assistant/data/repositories/assistant_repository_impl.dart';
-import '../../features/assistant/data/services/assistant_api_service.dart';
 import '../../features/assistant/domain/repositories/assistant_repository.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -15,6 +15,9 @@ import '../../features/reports/data/datasources/report_local_datasource.dart';
 import '../../features/reports/data/datasources/report_remote_datasource.dart';
 import '../../features/reports/data/repositories/report_repository_impl.dart';
 import '../../features/reports/domain/repositories/report_repository.dart';
+import '../../features/profile/data/datasources/profile_remote_datasource.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
 import '../../features/users/data/datasources/user_remote_datasource.dart';
 import '../../features/users/data/repositories/user_repository_impl.dart';
 import '../../features/users/domain/repositories/user_repository.dart';
@@ -28,7 +31,9 @@ final dioProvider = Provider<Dio>((ref) {
 });
 
 final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {
-  return AssistantRepositoryImpl(AssistantApiService(ref.watch(dioProvider)));
+  return AssistantRepositoryImpl(
+    AssistantRemoteDataSource(ref.watch(dioProvider)),
+  );
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -51,6 +56,12 @@ final reportRepositoryProvider = Provider<ReportRepository>((ref) {
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
   return UserRepositoryImpl(UserRemoteDataSource(ref.watch(dioProvider)));
+});
+
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  return ProfileRepositoryImpl(
+    ProfileRemoteDataSource(ref.watch(dioProvider)),
+  );
 });
 
 final packageInfoProvider = FutureProvider<PackageInfo>((ref) {

@@ -7,10 +7,9 @@ import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../shared/presentation/widgets/states.dart';
 import '../../auth/domain/entities/user.dart';
-import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/user_ui_x.dart';
-import '../../users/presentation/user_providers.dart';
 import '../../../app/di/providers.dart';
+import 'profile_providers.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key, required this.user});
@@ -36,7 +35,7 @@ class ProfilePage extends ConsumerWidget {
       ),
     );
     if (confirmed == true) {
-      await ref.read(authControllerProvider.notifier).logout();
+      await ref.read(profileActionsProvider.notifier).logout();
     }
   }
 
@@ -46,7 +45,7 @@ class ProfilePage extends ConsumerWidget {
     bool value,
   ) async {
     try {
-      await ref.read(userActionsProvider.notifier).setMyAvailability(value);
+      await ref.read(profileActionsProvider.notifier).setMyAvailability(value);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -202,7 +201,7 @@ class ProfilePage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 ref
-                    .watch(techniciansProvider)
+                    .watch(profileTechniciansProvider)
                     .when(
                       loading: () => const LinearProgressIndicator(),
                       error: (error, _) => Text(
@@ -387,7 +386,7 @@ class _AddTechnicianDialogState extends ConsumerState<_AddTechnicianDialog> {
     });
     try {
       await ref
-          .read(userActionsProvider.notifier)
+          .read(profileActionsProvider.notifier)
           .createTechnician(
             nombre: _nombre.text.trim(),
             correo: _correo.text.trim(),

@@ -16,8 +16,8 @@ AssistantAnswer assistantAnswerFromJson(Map<String, dynamic> json) =>
       suggestedAction: json['suggestedAction'] as String?,
     );
 
-class AssistantApiService {
-  AssistantApiService(this._dio);
+class AssistantRemoteDataSource {
+  AssistantRemoteDataSource(this._dio);
 
   final Dio _dio;
 
