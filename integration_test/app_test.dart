@@ -4,6 +4,7 @@ import 'package:banana_escolar/features/assistant/domain/entities/assistant_enti
 import 'package:banana_escolar/features/assistant/domain/repositories/assistant_repository.dart';
 import 'package:banana_escolar/features/auth/domain/entities/user.dart';
 import 'package:banana_escolar/features/auth/domain/repositories/auth_repository.dart';
+import 'package:banana_escolar/features/profile/domain/repositories/profile_repository.dart';
 import 'package:banana_escolar/features/reports/domain/entities/category.dart';
 import 'package:banana_escolar/features/reports/domain/entities/report.dart';
 import 'package:banana_escolar/features/reports/domain/repositories/report_repository.dart';
@@ -133,6 +134,34 @@ class _StubAssistantRepo implements AssistantRepository {
   );
 }
 
+class _StubProfileRepo implements ProfileRepository {
+  @override
+  Future<bool> setMyAvailability(bool disponible) async => disponible;
+
+  @override
+  Future<List<Technician>> technicians() async => const [];
+
+  @override
+  Future<Technician> createTechnician({
+    required String nombre,
+    required String correo,
+    required String password,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> logout() async {}
+
+  @override
+  Future<User> me() async => const User(
+        id: 1,
+        nombre: 'Alumno Prueba',
+        correo: 'alumno@banana.local',
+        rol: UserRole.usuario,
+        activo: true,
+      );
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -150,6 +179,7 @@ void main() {
             reportRepositoryProvider.overrideWithValue(_StubReportRepo()),
             userRepositoryProvider.overrideWithValue(_StubUserRepo()),
             assistantRepositoryProvider.overrideWithValue(_StubAssistantRepo()),
+            profileRepositoryProvider.overrideWithValue(_StubProfileRepo()),
           ],
           child: const BananaApp(),
         ),

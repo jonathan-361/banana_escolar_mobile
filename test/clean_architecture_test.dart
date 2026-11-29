@@ -1,6 +1,6 @@
 import 'package:banana_escolar/core/errors/api_exception.dart';
 import 'package:banana_escolar/core/errors/app_failure.dart';
-import 'package:banana_escolar/features/assistant/data/services/assistant_api_service.dart';
+import 'package:banana_escolar/features/assistant/data/datasources/assistant_remote_datasource.dart';
 import 'package:banana_escolar/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:banana_escolar/features/auth/domain/entities/user.dart';
 import 'package:banana_escolar/features/reports/data/datasources/report_remote_datasource.dart';
