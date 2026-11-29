@@ -5,7 +5,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../domain/entities/technician.dart';
 
 final techniciansProvider = FutureProvider<List<Technician>>((ref) {
-  return ref.watch(userRepositoryProvider).technicians();
+  return ref.watch(userUseCasesProvider).technicians();
 });
 
 class UserActionsController extends Notifier<void> {
@@ -14,7 +14,7 @@ class UserActionsController extends Notifier<void> {
 
   Future<bool> setMyAvailability(bool disponible) async {
     final updated = await ref
-        .read(userRepositoryProvider)
+        .read(userUseCasesProvider)
         .setMyAvailability(disponible);
     ref.read(authControllerProvider.notifier).setAvailability(updated);
     ref.invalidate(techniciansProvider);
@@ -26,7 +26,7 @@ class UserActionsController extends Notifier<void> {
     required String correo,
     required String password,
   }) async {
-    final tech = await ref.read(userRepositoryProvider).createTechnician(
+    final tech = await ref.read(userUseCasesProvider).createTechnician(
           nombre: nombre,
           correo: correo,
           password: password,

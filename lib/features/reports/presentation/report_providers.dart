@@ -6,7 +6,7 @@ import '../domain/entities/category.dart';
 import '../domain/entities/report.dart';
 
 final categoriesProvider = FutureProvider<List<Category>>((ref) {
-  return ref.watch(reportRepositoryProvider).categories();
+  return ref.watch(reportUseCasesProvider).categories();
 });
 
 class ReportsPageController extends Notifier<int> {
@@ -52,7 +52,7 @@ final reportsProvider = FutureProvider<PaginatedReports>((ref) {
   final userId = ref.watch(authControllerProvider).asData?.value?.id;
 
   // Always fetch fresh from the server; cache is only a network-failure fallback.
-  return ref.watch(reportRepositoryProvider).list(
+  return ref.watch(reportUseCasesProvider).list(
         page: page,
         status: status,
         search: search.isEmpty ? null : search,
@@ -61,7 +61,7 @@ final reportsProvider = FutureProvider<PaginatedReports>((ref) {
 });
 
 final reportDetailProvider = FutureProvider.family<Report, int>((ref, id) {
-  return ref.watch(reportRepositoryProvider).detail(id);
+  return ref.watch(reportUseCasesProvider).detail(id);
 });
 
 class ReportActionsController extends Notifier<void> {
@@ -75,7 +75,7 @@ class ReportActionsController extends Notifier<void> {
     required String ubicacion,
     required Priority prioridad,
   }) async {
-    final report = await ref.read(reportRepositoryProvider).create(
+    final report = await ref.read(reportUseCasesProvider).create(
           categoriaId: categoriaId,
           tecnicoId: tecnicoId,
           descripcion: descripcion,
@@ -90,13 +90,13 @@ class ReportActionsController extends Notifier<void> {
   }
 
   Future<void> assignTechnician(int reportId, int tecnicoId) async {
-    await ref.read(reportRepositoryProvider).assignTechnician(reportId, tecnicoId);
+    await ref.read(reportUseCasesProvider).assignTechnician(reportId, tecnicoId);
     ref.invalidate(reportDetailProvider(reportId));
     ref.invalidate(reportsProvider);
   }
 
   Future<void> changeStatus(int reportId, ReportStatus status) async {
-    await ref.read(reportRepositoryProvider).changeStatus(reportId, status);
+    await ref.read(reportUseCasesProvider).changeStatus(reportId, status);
     ref.invalidate(reportDetailProvider(reportId));
     ref.invalidate(reportsProvider);
   }
@@ -106,7 +106,7 @@ class ReportActionsController extends Notifier<void> {
     required String descripcion,
     String? observaciones,
   }) async {
-    await ref.read(reportRepositoryProvider).resolve(
+    await ref.read(reportUseCasesProvider).resolve(
           reportId,
           descripcion: descripcion,
           observaciones: observaciones,

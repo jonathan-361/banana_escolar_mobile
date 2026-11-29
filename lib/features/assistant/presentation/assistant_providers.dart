@@ -5,7 +5,7 @@ import '../../../core/errors/app_failure.dart';
 import '../domain/entities/assistant_entities.dart';
 
 final assistantFaqsProvider = FutureProvider<List<Faq>>((ref) {
-  return ref.watch(assistantRepositoryProvider).faqs();
+  return ref.watch(assistantUseCasesProvider).faqs();
 });
 
 final assistantChatProvider =
@@ -27,7 +27,7 @@ class AssistantChatController extends AsyncNotifier<List<ChatMessage>> {
     ]);
 
     try {
-      final answer = await ref.read(assistantRepositoryProvider).ask(trimmed);
+      final answer = await ref.read(assistantUseCasesProvider).ask(trimmed);
       final latest = state.value ?? current;
       state = AsyncData([
         ...latest,
