@@ -10,18 +10,18 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, User?>(
 class AuthController extends AsyncNotifier<User?> {
   @override
   Future<User?> build() async {
-    return ref.watch(authRepositoryProvider).restore();
+    return ref.watch(authUseCasesProvider).restore();
   }
 
   Future<void> login({required String correo, required String password}) async {
     final user = await ref
-        .read(authRepositoryProvider)
+        .read(authUseCasesProvider)
         .login(correo: correo, password: password);
     state = AsyncData(user);
   }
 
   Future<void> logout() async {
-    await ref.read(authRepositoryProvider).logout();
+    await ref.read(authUseCasesProvider).logout();
     state = const AsyncData(null);
   }
 
