@@ -190,7 +190,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       )
                     : const Text('Entrar al sistema'),
               ),
-              if (kDebugMode) ...[
+              if (true) ...[
                 const SizedBox(height: 26),
                 Container(
                   padding: const EdgeInsets.all(14),
