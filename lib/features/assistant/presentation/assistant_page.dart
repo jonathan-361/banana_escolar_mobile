@@ -64,27 +64,32 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF3C4),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline, size: 18, color: Color(0xFF8D2B0B)),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Asistente automático con respuestas predefinidas. No modifica reportes ni usa IA para redactar.',
-                      style: TextStyle(fontSize: 11.5, color: Color(0xFF8D2B0B), height: 1.4),
-                    ),
+            Builder(
+              builder: (context) {
+                final color = Theme.of(context).colorScheme.primary;
+                return Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                ],
-              ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, size: 18, color: color),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Asistente automático con respuestas predefinidas. No modifica reportes ni usa IA para redactar.',
+                          style: TextStyle(fontSize: 11.5, color: color, height: 1.4),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             if (messages.isEmpty) ...[
               const SizedBox(height: 12),
@@ -166,9 +171,9 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
               ),
               child: Row(
                 children: [
@@ -222,14 +227,14 @@ class _Bubble extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isUser ? bananaYellow : Colors.white,
+          color: isUser ? bananaYellow : Theme.of(context).colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isUser ? 16 : 4),
             bottomRight: Radius.circular(isUser ? 4 : 16),
           ),
-          border: isUser ? null : Border.all(color: const Color(0xFFE2E8F0)),
+          border: isUser ? null : Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +244,7 @@ class _Bubble extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.5,
                 height: 1.4,
-                color: isUser ? ink : const Color(0xFF1E293B),
+                color: isUser ? ink : Theme.of(context).colorScheme.onSurface,
               ),
             ),
             if (message.canCreateReport) ...[

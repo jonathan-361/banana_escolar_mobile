@@ -112,7 +112,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               const SizedBox(height: 26),
               Text('Inicia sesión', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              const Text('Usa tu cuenta institucional.', style: TextStyle(color: Color(0xFF64748B))),
+              Text('Usa tu cuenta institucional.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               const SizedBox(height: 20),
               Form(
                 key: _formKey,
@@ -162,17 +162,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
+                    color: Theme.of(context).colorScheme.errorContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 18),
+                      Icon(Icons.error_outline, color: Theme.of(context).colorScheme.onErrorContainer, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _error!,
-                          style: const TextStyle(color: Color(0xFF991B1B), fontSize: 13),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer, fontSize: 13),
                         ),
                       ),
                     ],
@@ -204,13 +204,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'CUENTAS DE DEMOSTRACIÓN',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.6,
-                          color: Color(0xFF64748B),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 10),

@@ -118,9 +118,9 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Nueva incidencia',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(height: 4),
           const Text(
@@ -287,14 +287,14 @@ class _NewReportPageState extends ConsumerState<NewReportPage> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEa),
+              color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFFCE588)),
+              border: Border.all(color: Theme.of(context).colorScheme.primaryContainer),
             ),
-            child: const Text(
+            child: Text(
               'El folio y la fecha se generan automáticamente en el servidor. '
               'Podrás adjuntar una fotografía desde el detalle del reporte en la web.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF8D2B0B), height: 1.4),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface, height: 1.4),
             ),
           ),
         ],

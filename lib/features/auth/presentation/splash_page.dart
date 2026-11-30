@@ -21,12 +21,12 @@ class SplashPage extends StatelessWidget {
               child: const Text('🍌', style: TextStyle(fontSize: 40)),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Banana Escolar',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: ink,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 18),

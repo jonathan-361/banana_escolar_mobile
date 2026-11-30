@@ -197,14 +197,14 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Descripción',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       report.descripcion,
-                      style: const TextStyle(fontSize: 15, height: 1.45, color: Color(0xFF1E293B)),
+                      style: TextStyle(fontSize: 15, height: 1.45, color: Theme.of(context).colorScheme.onSurface),
                     ),
                   ],
                 ),
@@ -255,15 +255,15 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(Icons.check_circle_rounded, color: Color(0xFF2B8A3E)),
-                          SizedBox(width: 8),
+                          Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.secondary),
+                          const SizedBox(width: 8),
                           Text(
                             'Solución registrada',
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF065F46),
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                           ),
                         ],
@@ -271,13 +271,13 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
                       const SizedBox(height: 10),
                       Text(
                         report.solucion!.descripcion,
-                        style: const TextStyle(height: 1.45, color: Color(0xFF1E293B)),
+                        style: TextStyle(height: 1.45, color: Theme.of(context).colorScheme.onSurface),
                       ),
                       if (report.solucion!.observaciones != null) ...[
                         const SizedBox(height: 8),
                         Text(
                           'Observaciones: ${report.solucion!.observaciones}',
-                          style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
+                          style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                       const SizedBox(height: 8),
@@ -346,7 +346,7 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             report.categoriaNombre ?? 'Reporte',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(height: 10),
           Row(
@@ -437,14 +437,14 @@ class _Actions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Registrar solución',
-            style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+            style: TextStyle(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Al guardar, el reporte se completará de forma atómica.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           FilledButton.icon(

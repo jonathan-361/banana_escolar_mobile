@@ -179,7 +179,7 @@ class ProfilePage extends ConsumerWidget {
                 user.disponible
                     ? 'Disponible: los solicitantes pueden elegirte.'
                     : 'Ocupado: no aparecerás como disponible.',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               value: user.disponible,
               onChanged: (value) => _toggleAvailability(context, ref, value),
@@ -214,9 +214,9 @@ class ProfilePage extends ConsumerWidget {
                       data: (techs) => Text(
                         '${techs.length} técnico(s) activo(s) · '
                         '${techs.where((t) => t.disponible).length} disponible(s)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF64748B),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -318,12 +318,12 @@ class ProfilePage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Los tokens se guardan en el almacenamiento seguro del dispositivo y se renuevan '
                 'automáticamente. La aplicación solo se comunica con la API NestJS; nunca con MySQL.',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF64748B),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   height: 1.45,
                 ),
               ),
@@ -343,10 +343,10 @@ class ProfilePage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Banana Escolar · Gestión de incidencias escolares',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+          style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 20),
       ],

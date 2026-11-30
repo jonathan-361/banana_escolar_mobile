@@ -148,7 +148,7 @@ class InfoRow extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B))),
+            child: Text(value, style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface)),
           ),
         ],
       ),
